@@ -1,8 +1,3 @@
-/**
- * Receives signed onboarding PDFs from the signing page and saves them
- * to Google Drive: "מסמכי קליטה/<staff number>/<file>.pdf".
- * Deploy as a Web app: Execute as "Me", access "Anyone".
- */
 const ROOT_FOLDER = 'מסמכי קליטה';
 const MAX_FILES = 12;
 const MAX_BYTES = 5 * 1024 * 1024;
