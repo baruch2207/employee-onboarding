@@ -4,7 +4,7 @@
 const SHARE_URL='https://baruch2207.github.io/employee-onboarding/';
 let waNumber='';
 // Google Apps Script web-app address (ends with /exec). Empty = no automatic sending.
-const UPLOAD_URL='https://script.google.com/macros/s/AKfycbxsNnDj_zMINUipa-s0uuLlKWsJhh602U1uzPxZmKvYme0ryXw3MGJZfbB4MoNV2HIsyA/exec';
+const UPLOAD_URL='https://script.google.com/macros/s/AKfycbzLXf9MR5XcrrWJBMJL1i_MpGyQqI3oEXkmhdnCzk1OD1t5ja9MMT6Ih6CdJgwyIotbzQ/exec';
 function b64std(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function upload(files){
   const body=JSON.stringify({n:number,files:await Promise.all(files.map(async f=>({name:f.name,b64:b64std(new Uint8Array(await f.arrayBuffer()))})))});
