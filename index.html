@@ -8,7 +8,7 @@ const UPLOAD_URL='https://script.google.com/macros/s/AKfycbxsNnDj_zMINUipa-s0uuL
 function b64std(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function upload(files){
   const body=JSON.stringify({n:number,files:await Promise.all(files.map(async f=>({name:f.name,b64:b64std(new Uint8Array(await f.arrayBuffer()))})))});
-  const r=await fetch(UPLOAD_URL,{method:'POST',body});const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');return j}
+  const r=await fetch(UPLOAD_URL,{method:'POST',body});const t=await r.text();let j;try{j=JSON.parse(t)}catch{throw new Error('HTTP '+r.status+': '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,150))}if(!j.ok)throw new Error(j.error||'failed');return j}
 const app=document.querySelector('#app');const saver=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
 let number='',step=0,records=[],docs=[['התחייבות לשמירת סודיות','אני מתחייב לשמור על סודיות המידע במסגרת עבודתי ולהקפיד על פרטיות הדיירים והעובדים.'],['אישור קבלת נהלי עבודה','אני מאשר שקראתי את נהלי העבודה ומתחייב לפעול בהתאם להנחיות המוסד.'],['בטיחות בעבודה','אני מתחייב להקפיד על כללי הבטיחות ולדווח לממונה על מפגעים ואירועים חריגים.'],['שמירה על פרטיות הדיירים','אני מתחייב לשמור על כבודם ופרטיותם של הדיירים ולהקפיד על כללי המוסד בנוגע לצילום ולהעברת מידע.'],['קבלת הנחיות למניעת זיהומים','אני מאשר שקיבלתי את הנחיות המוסד למניעת זיהומים וידוע לי למי לפנות בשאלות.']];
 function el(id){return document.getElementById(id)}function scrollToDocumentStart(){window.scrollTo(0,0)}
@@ -176,7 +176,7 @@ async function done(){
     if(UPLOAD_URL){
       const send=async()=>{el('retry').hidden=true;el('sent').hidden=false;el('sent').textContent='שולח את המסמכים למזכירות…';
         try{await upload(files);el('sent').textContent='✓ המסמכים נשלחו למזכירות. אפשר לסיים.';el('share').hidden=true;el('sharehint').hidden=true;simple(true);el('wa').hidden=true}
-        catch(e){el('sent').textContent='השליחה למזכירות נכשלה. בדקו חיבור לאינטרנט ונסו שוב.';el('retry').hidden=false}};
+        catch(e){el('sent').textContent='השליחה למזכירות נכשלה. בדקו חיבור לאינטרנט ונסו שוב. (פרטים: '+String(e&&e.message||e).slice(0,200)+')';el('retry').hidden=false}};
       el('retry').onclick=send;await send();
     }
   }
