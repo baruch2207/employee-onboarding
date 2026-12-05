@@ -1,15 +1,23 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>קליטת עובדים</title><style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f3f6f5;color:#183b35;font:16px Arial,sans-serif}main{max-width:600px;margin:auto;padding:20px}header{display:flex;gap:12px;align-items:center;margin-bottom:24px}header b{background:#176b58;color:white;border-radius:12px;padding:13px}small{color:#60746e}section{background:white;border:1px solid #d9e3df;border-radius:16px;padding:20px}h1{font-size:26px}h2{font-size:21px}p{line-height:1.8}input,textarea,button{font:inherit}input,textarea{width:100%;padding:14px;border:1px solid #bacbc5;border-radius:9px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#176b58;color:white;font-weight:bold;margin-top:12px}button:disabled{opacity:.4}.minor{background:#e9f1ee;color:#185846}canvas{width:100%;height:170px;display:block;touch-action:none;user-select:none;background:#fff;border:2px dashed #90aaa0;border-radius:10px}article{border:1px solid #d5dfdb;padding:16px;margin:18px 0;border-radius:6px}.row{display:flex;justify-content:space-between;align-items:center}.bar{height:6px;background:#dee8e4;border-radius:8px;overflow:hidden}.bar i{display:block;background:#176b58;height:100%}.file{padding:14px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.error{color:#b73927}.ok{font-weight:bold;color:#176b58}.wa{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:bold;margin-top:12px}details{margin:16px 0}summary{cursor:pointer;padding:8px 0;color:#185846}.sig{display:block;width:60%;max-width:280px;margin-top:8px;border-bottom:1px solid #90aaa0}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f3f6f5;color:#183b35;font:16px Arial,sans-serif}main{max-width:600px;margin:auto;padding:20px}header{display:flex;gap:12px;align-items:center;margin-bottom:24px}header b{background:#176b58;color:white;border-radius:12px;padding:13px}small{color:#60746e}section{background:white;border:1px solid #d9e3df;border-radius:16px;padding:20px}h1{font-size:26px}h2{font-size:21px}p{line-height:1.8}input,textarea,button{font:inherit}input,textarea{width:100%;padding:14px;border:1px solid #bacbc5;border-radius:9px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#176b58;color:white;font-weight:bold;margin-top:12px}button:disabled{opacity:.4}.minor{background:#e9f1ee;color:#185846}canvas{width:100%;height:170px;display:block;touch-action:none;user-select:none;background:#fff;border:2px dashed #90aaa0;border-radius:10px}article{border:1px solid #d5dfdb;padding:16px;margin:18px 0;border-radius:6px}.row{display:flex;justify-content:space-between;align-items:center}.bar{height:6px;background:#dee8e4;border-radius:8px;overflow:hidden}.bar i{display:block;background:#176b58;height:100%}.file{padding:14px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.error{color:#b73927}.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.thumb{position:relative;width:72px;height:72px;border:1px solid #d5dfdb;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f3f6f5;font-weight:bold;color:#60746e}.thumb img{width:100%;height:100%;object-fit:cover}.thumb button{position:absolute;top:2px;left:2px;width:24px;height:24px;padding:0;margin:0;border-radius:50%;background:#000a;font-size:16px;line-height:24px}.ok{font-weight:bold;color:#176b58}.wa{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:bold;margin-top:12px}details{margin:16px 0}summary{cursor:pointer;padding:8px 0;color:#185846}.sig{display:block;width:60%;max-width:280px;margin-top:8px;border-bottom:1px solid #90aaa0}
 </style><main><header><b>✓</b><div><strong>מרכז סיעוד ותיקים</strong><br><small>קליטת עובדים · גרסת הדגמה</small></div></header><div id="app"><section>כדי להפעיל את החתימה, פתח את הקובץ בדפדפן שתומך ב־JavaScript.</section></div></main><script>
 const SHARE_URL='https://baruch2207.github.io/employee-onboarding/';
 let waNumber='';
+// Documents the employee photographs or uploads after signing. Each category becomes one PDF in the employee folder.
+const CATS=[['id','תעודת זהות','צד קדמי ואחורי, כולל ספח'],['vacc','פנקס חיסונים','כל העמודים עם חיסונים'],['license','רישיון נהיגה','אם יש – צד קדמי ואחורי'],['certs','תעודות מקצועיות','תעודות, אישורי השכלה והכשרה']];
+let attachments={};function resetAttachments(){attachments={};CATS.forEach(c=>attachments[c[0]]=[])}resetAttachments();
 // Google Apps Script web-app address (ends with /exec). Empty = no automatic sending.
 const UPLOAD_URL='https://script.google.com/macros/s/AKfycbzLXf9MR5XcrrWJBMJL1i_MpGyQqI3oEXkmhdnCzk1OD1t5ja9MMT6Ih6CdJgwyIotbzQ/exec';
 function b64std(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function upload(files){
-  const body=JSON.stringify({n:number,files:await Promise.all(files.map(async f=>({name:f.name,b64:b64std(new Uint8Array(await f.arrayBuffer()))})))});
   // Google Apps Script replies without CORS headers on some phones, so send once without reading the reply.
-  await fetch(UPLOAD_URL,{method:'POST',body,mode:'no-cors'});return {ok:true}}
+  // The script accepts up to 12 files per request, so send in groups.
+  for(let i=0;i<files.length;i+=6){
+    const part=files.slice(i,i+6);
+    const body=JSON.stringify({n:number,files:await Promise.all(part.map(async f=>({name:f.name,b64:b64std(new Uint8Array(await f.arrayBuffer()))})))});
+    await fetch(UPLOAD_URL,{method:'POST',body,mode:'no-cors'});
+  }
+  return {ok:true}}
 const app=document.querySelector('#app');const saver=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
 let number='',step=0,records=[],docs=[['התחייבות לשמירת סודיות','אני מתחייב לשמור על סודיות המידע במסגרת עבודתי ולהקפיד על פרטיות הדיירים והעובדים.'],['אישור קבלת נהלי עבודה','אני מאשר שקראתי את נהלי העבודה ומתחייב לפעול בהתאם להנחיות המוסד.'],['בטיחות בעבודה','אני מתחייב להקפיד על כללי הבטיחות ולדווח לממונה על מפגעים ואירועים חריגים.'],['שמירה על פרטיות הדיירים','אני מתחייב לשמור על כבודם ופרטיותם של הדיירים ולהקפיד על כללי המוסד בנוגע לצילום ולהעברת מידע.'],['קבלת הנחיות למניעת זיהומים','אני מאשר שקיבלתי את הנחיות המוסד למניעת זיהומים וידוע לי למי לפנות בשאלות.']];
 function el(id){return document.getElementById(id)}function scrollToDocumentStart(){window.scrollTo(0,0)}
@@ -33,7 +41,7 @@ function codeFrom(text){const m=String(text).match(/[#&?]s=([uz][A-Za-z0-9_-]+)/
 function baseUrl(){try{if(/^https?:$/.test(location.protocol)&&window.top===window)return location.href.split('#')[0]}catch{}return SHARE_URL}
 /* ---------- screens ---------- */
 function entry(){app.innerHTML='<section><h1>ברוכים הבאים לצוות</h1><p>יש להזין מספר עובד ולהתקדם לקריאה וחתימה על מסמכי הקליטה.</p><label for="num">מספר עובד</label><input id="num" inputmode="numeric" placeholder="1056" maxlength="12"><button id="start">התחלת תהליך</button><button class="minor" id="edit">עריכת מסמכי הדגמה</button><button class="minor" id="open">למזכירות: פתיחת מסמכים שהתקבלו</button><p class="error" id="err"></p></section>';
-  el('start').onclick=()=>{number=el('num').value.trim();if(!/^\d{1,12}$/.test(number)){el('err').textContent='יש להזין מספר עובד תקין';return}step=0;records=[];sign()};
+  el('start').onclick=()=>{number=el('num').value.trim();if(!/^\d{1,12}$/.test(number)){el('err').textContent='יש להזין מספר עובד תקין';return}step=0;records=[];resetAttachments();sign()};
   el('edit').onclick=editor;el('open').onclick=paste;scrollToDocumentStart()}
 function paste(){app.innerHTML='<section><h1>פתיחת מסמכים שהתקבלו</h1><p>הדביקו כאן את ההודעה או הקישור שהעובד שלח בווטסאפ.</p><textarea id="code" rows="5" placeholder="הדבקת ההודעה"></textarea><button id="go">הצגת המסמכים</button><button class="minor" id="back">חזרה</button><p class="error" id="err"></p></section>';
   el('back').onclick=entry;el('go').onclick=()=>{const c=codeFrom(el('code').value);if(!c){el('err').textContent='לא נמצא קישור מסמכים בטקסט שהודבק';return}view(c)};scrollToDocumentStart()}
@@ -56,7 +64,7 @@ function sign(){app.innerHTML='<section><div class="row"><strong id="employee"><
     c.addEventListener('touchend',end);c.addEventListener('touchcancel',end);
   }
   el('clear').onclick=()=>{ctx.clearRect(0,0,c.width,c.height);strokes=[];ink=false;el('next').disabled=true};
-  el('next').onclick=()=>{if(!ink)return;records.push({title:docs[step][0],body:docs[step][1],strokes,signature:signatureUrl(strokes),date:new Date().toLocaleDateString('he-IL')});if(++step<docs.length)sign();else done()};
+  el('next').onclick=()=>{if(!ink)return;records.push({title:docs[step][0],body:docs[step][1],strokes,signature:signatureUrl(strokes),date:new Date().toLocaleDateString('he-IL')});if(++step<docs.length)sign();else attach()};
   scrollToDocumentStart()}
 function createPdf(images,filename){
   const chunks=[], offsets=[0], encoder=new TextEncoder();
@@ -146,11 +154,66 @@ async function offer(file,url){
     el('summary').textContent=c==='host_unavailable'?'האפליקציה לא יכולה לשמור קבצים. פתחו את הדף בדפדפן Chrome ונסו שוב.':c==='rate_limited'?'רגע, בקשת שמירה קודמת עדיין פתוחה. נסו שוב בעוד רגע.':'ההורדה נכשלה ('+(c||'unknown')+'). ניתן לנסות שוב.';return false}
 }
 /* builds every PDF plus one ZIP; fills #files with single-document links */
+function attach(){
+  app.innerHTML='<section><div class="row"><strong id="employee"></strong><small>צירוף מסמכים</small></div><div class="bar"><i style="width:100%"></i></div><h1>צירוף מסמכים</h1><p>צלמו או בחרו קבצים לכל מסמך. כל המסמכים נשמרים בתיקיית העובד.</p><div id="cats"></div><button id="finish">סיום ושליחה</button><p class="error" id="err"></p></section>';
+  el('employee').textContent='עובד '+number;
+  for(const [key,title,hint] of CATS){
+    const a=document.createElement('article'),h=document.createElement('h2'),sm=document.createElement('small'),th=document.createElement('div'),b=document.createElement('button'),inp=document.createElement('input');
+    h.textContent=title;h.style.margin='0 0 4px';sm.textContent=hint;th.className='thumbs';b.className='minor';b.textContent='📷 צילום / בחירת קובץ';
+    inp.type='file';inp.accept='image/*,application/pdf';inp.multiple=true;inp.hidden=true;
+    const draw=()=>{th.replaceChildren();attachments[key].forEach((f,i)=>{const t=document.createElement('div'),x=document.createElement('button');t.className='thumb';
+      if(f.type.startsWith('image/')){const im=document.createElement('img');im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);im.alt=title;t.append(im)}else{const n=document.createElement('span');n.textContent='PDF';t.append(n)}
+      x.textContent='×';x.setAttribute('aria-label','הסרה');x.onclick=()=>{attachments[key].splice(i,1);draw()};t.append(x);th.append(t)});
+      b.textContent=attachments[key].length?'📷 הוספת עוד ('+attachments[key].length+')':'📷 צילום / בחירת קובץ'};
+    b.onclick=()=>inp.click();
+    inp.onchange=()=>{el('err').textContent='';for(const f of inp.files){
+      if(!(f.type.startsWith('image/')||f.type==='application/pdf')){el('err').textContent='אפשר לצרף רק תמונות או PDF';continue}
+      if(f.type==='application/pdf'&&f.size>5*1024*1024){el('err').textContent='קובץ ה-PDF גדול מדי (עד 5MB). צלמו אותו במקום.';continue}
+      if(attachments[key].length>=10){el('err').textContent='אפשר עד 10 קבצים לכל מסמך';break}
+      attachments[key].push(f)}inp.value='';draw()};
+    a.append(h,sm,th,b,inp);el('cats').append(a);draw();
+  }
+  el('finish').onclick=()=>done();scrollToDocumentStart();
+}
+async function loadImage(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});return img}finally{setTimeout(()=>URL.revokeObjectURL(url),0)}}
+async function photoPdf(images,title,filename){
+  const pages=[],paper=document.createElement('canvas');paper.width=1240;paper.height=1754;const g=paper.getContext('2d');
+  for(const [i,file] of images.entries()){
+    const img=await loadImage(file);
+    g.fillStyle='white';g.fillRect(0,0,1240,1754);g.fillStyle='#193e35';g.textAlign='right';g.direction='rtl';
+    g.font='32px Arial';g.fillText('מרכז סיעוד ותיקים | משאבי אנוש',1140,100);g.fillText('מספר עובד: '+number,1140,158);g.fillRect(100,196,1040,2);
+    g.font='bold 42px Arial';g.fillText(title+(images.length>1?' · '+(i+1)+'/'+images.length:''),1140,286,1040);
+    const maxW=1040,maxH=1250,sc=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+    g.drawImage(img,(1240-w)/2,340,w,h);
+    g.font='24px Arial';g.fillText('צורף בתאריך '+new Date().toLocaleDateString('he-IL'),1140,1680);
+    pages.push(Uint8Array.from(atob(paper.toDataURL('image/jpeg',.85).split(',')[1]),ch=>ch.charCodeAt(0)));
+  }
+  return createPdf(pages,filename);
+}
+async function attachmentFiles(){
+  const out=[],clean=t=>t.replace(/[\\/:*?"<>|]/g,'_');
+  for(const [ci,[key,title]] of CATS.entries()){
+    const items=attachments[key];if(!items.length)continue;
+    const base=number+'_'+(21+ci)+'_'+clean(title);
+    const imgs=items.filter(f=>f.type.startsWith('image/')),pdfs=items.filter(f=>f.type==='application/pdf');
+    if(imgs.length)out.push(await photoPdf(imgs,title,base+'.pdf'));
+    pdfs.forEach((f,j)=>out.push(new File([f],base+'_'+(j+1)+'.pdf',{type:'application/pdf'})));
+  }
+  return out;
+}
 async function buildFiles(urls){
   const files=[];
   for(const [i,d] of records.entries()){
     const file=await signedFile(d,i);files.push(file);
     const url=URL.createObjectURL(file);urls.push(url);
+    const box=document.createElement('article'),name=document.createElement('strong'),link=document.createElement('a');
+    name.textContent=file.name;name.style.overflowWrap='anywhere';
+    link.href=url;link.download=file.name;link.textContent='הורדת PDF';link.style.display='block';link.style.padding='12px 0';
+    link.onclick=e=>{e.preventDefault();offer(file,url)};
+    box.append(name,link);el('files').append(box);
+  }
+  for(const file of await attachmentFiles()){
+    files.push(file);const url=URL.createObjectURL(file);urls.push(url);
     const box=document.createElement('article'),name=document.createElement('strong'),link=document.createElement('a');
     name.textContent=file.name;name.style.overflowWrap='anywhere';
     link.href=url;link.download=file.name;link.textContent='הורדת PDF';link.style.display='block';link.style.padding='12px 0';
@@ -165,7 +228,7 @@ async function done(){
   app.innerHTML='<section><h1>החתימה הושלמה</h1><p id="summary" role="status">מכין את המסמכים…</p><p id="sent" class="ok" role="status" hidden></p><button id="retry" hidden>ניסיון חוזר</button><button id="share" class="wa" hidden>שליחת המסמכים למזכירות</button><p><small id="sharehint" hidden>בוחרים ווטסאפ ← שיחת המזכירות ← שלח. הקבצים כבר מצורפים.</small></p><button id="zip" disabled>1. הורדת כל המסמכים (ZIP)</button><a id="wa" class="wa" target="_blank" rel="noopener">2. פתיחת שיחת המזכירות בווטסאפ</a><p><small id="hint"></small></p><details><summary>הורדת מסמך בודד (PDF)</summary><div id="files"></div></details><button class="minor" id="reset">סיום וניקוי העמדה</button></section>';
   scrollToDocumentStart();
   const urls=[];
-  el('reset').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));records=[];number='';entry()};
+  el('reset').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));records=[];resetAttachments();number='';entry()};
   el('wa').href='https://wa.me/'+waNumber+'?text='+encodeURIComponent('מסמכי קליטה חתומים · עובד '+number+'\nקובץ המסמכים יישלח בהודעה הבאה.');
   el('hint').textContent='שימו לב: הכפתור פותח רק את השיחה, הקובץ לא מצורף לבד. אחרי שליחת ההודעה לחצו על 📎 ← מסמך, בחרו את קובץ מסמכי הקליטה של עובד '+number+' מתיקיית ההורדות ושלחו.'+(waNumber?'':' בחרו את שיחת המזכירות.');
   try{const files=await buildFiles(urls);el('summary').textContent='עובד '+number+' · '+records.length+' מסמכים חתומים מוכנים.';
