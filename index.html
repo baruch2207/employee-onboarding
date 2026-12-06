@@ -9,13 +9,18 @@ let attachments={};function resetAttachments(){attachments={};CATS.forEach(c=>at
 // Google Apps Script web-app address (ends with /exec). Empty = no automatic sending.
 const UPLOAD_URL='https://script.google.com/macros/s/AKfycbzLXf9MR5XcrrWJBMJL1i_MpGyQqI3oEXkmhdnCzk1OD1t5ja9MMT6Ih6CdJgwyIotbzQ/exec';
 function b64std(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
-async function upload(files){
-  // Google Apps Script replies without CORS headers on some phones, so send once without reading the reply.
-  // The script accepts up to 12 files per request, so send in groups.
-  for(let i=0;i<files.length;i+=6){
-    const part=files.slice(i,i+6);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function upload(files,state){
+  // Google Apps Script replies without CORS headers on some phones, so send without reading the reply.
+  // The script accepts up to 12 files per request, so send in groups. state.i remembers groups already sent,
+  // so a retry never sends the same files twice. Each group is retried automatically on a network drop.
+  for(;state.i<files.length;state.i+=6){
+    const part=files.slice(state.i,state.i+6);
     const body=JSON.stringify({n:number,files:await Promise.all(part.map(async f=>({name:f.name,b64:b64std(new Uint8Array(await f.arrayBuffer()))})))});
-    await fetch(UPLOAD_URL,{method:'POST',body,mode:'no-cors'});
+    for(let attempt=0;;attempt++){
+      try{await fetch(UPLOAD_URL,{method:'POST',body,mode:'no-cors'});break}
+      catch(err){if(attempt>=3)throw err;await wait([2000,5000,10000][attempt])}
+    }
   }
   return {ok:true}}
 const app=document.querySelector('#app');const saver=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
@@ -238,9 +243,9 @@ async function done(){
       el('share').onclick=async()=>{try{await navigator.share({files,text:'מסמכי קליטה חתומים · עובד '+number})}
         catch(err){if(err?.name==='AbortError')return;el('share').hidden=true;el('sharehint').hidden=true;simple(false);el('summary').textContent='השיתוף הישיר לא זמין כאן. הורידו את קובץ ה-ZIP ושלחו אותו בווטסאפ.'}}}
     if(UPLOAD_URL){
-      const send=async()=>{el('retry').hidden=true;el('sent').hidden=false;el('sent').textContent='שולח את המסמכים למזכירות…';
-        try{const res=await upload(files);el('sent').textContent='✓ המסמכים נשלחו למזכירות. אפשר לסיים.';el('share').hidden=true;el('sharehint').hidden=true;simple(true);el('wa').hidden=true}
-        catch(e){el('sent').textContent='השליחה למזכירות נכשלה. בדקו חיבור לאינטרנט ונסו שוב. (פרטים: '+String(e&&e.message||e).slice(0,200)+')';el('retry').hidden=false}};
+      const state={i:0};const send=async()=>{el('retry').hidden=true;el('sent').hidden=false;el('sent').textContent='שולח את המסמכים למזכירות…';
+        try{const res=await upload(files,state);el('sent').textContent='✓ המסמכים נשלחו למזכירות. אפשר לסיים.';el('share').hidden=true;el('sharehint').hidden=true;simple(true);el('wa').hidden=true}
+        catch(e){el('sent').textContent='השליחה למזכירות נכשלה – אין חיבור לאינטרנט. התחברו ל-Wi-Fi או לרשת סלולרית ולחצו ניסיון חוזר. (פרטים: '+String(e&&e.message||e).slice(0,200)+')';el('retry').hidden=false}};
       el('retry').onclick=send;await send();
     }
   }
