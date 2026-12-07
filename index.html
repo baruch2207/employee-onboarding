@@ -230,24 +230,15 @@ async function buildFiles(urls){
   return files;
 }
 async function done(){
-  app.innerHTML='<section><h1>החתימה הושלמה</h1><p id="summary" role="status">מכין את המסמכים…</p><p id="sent" class="ok" role="status" hidden></p><button id="retry" hidden>ניסיון חוזר</button><button id="share" class="wa" hidden>שליחת המסמכים למזכירות</button><p><small id="sharehint" hidden>בוחרים ווטסאפ ← שיחת המזכירות ← שלח. הקבצים כבר מצורפים.</small></p><button id="zip" disabled>1. הורדת כל המסמכים (ZIP)</button><a id="wa" class="wa" target="_blank" rel="noopener">2. פתיחת שיחת המזכירות בווטסאפ</a><p><small id="hint"></small></p><details><summary>הורדת מסמך בודד (PDF)</summary><div id="files"></div></details><button class="minor" id="reset">סיום וניקוי העמדה</button></section>';
+  app.innerHTML='<section><h1>החתימה הושלמה</h1><p id="summary" role="status">מכין את המסמכים…</p><p id="sent" class="ok" role="status" hidden></p><button id="retry" hidden>ניסיון חוזר</button><details><summary>עותק לעובד</summary><button class="minor" id="zip" disabled>הורדת כל המסמכים (ZIP)</button><div id="files"></div></details><button class="minor" id="reset">סיום וניקוי העמדה</button></section>';
   scrollToDocumentStart();
   const urls=[];
   el('reset').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));records=[];resetAttachments();number='';entry()};
-  el('wa').href='https://wa.me/'+waNumber+'?text='+encodeURIComponent('מסמכי קליטה חתומים · עובד '+number+'\nקובץ המסמכים יישלח בהודעה הבאה.');
-  el('hint').textContent='שימו לב: הכפתור פותח רק את השיחה, הקובץ לא מצורף לבד. אחרי שליחת ההודעה לחצו על 📎 ← מסמך, בחרו את קובץ מסמכי הקליטה של עובד '+number+' מתיקיית ההורדות ושלחו.'+(waNumber?'':' בחרו את שיחת המזכירות.');
-  try{const files=await buildFiles(urls);el('summary').textContent='עובד '+number+' · '+records.length+' מסמכים חתומים מוכנים.';
-    let can=false;try{can=!!navigator.canShare?.({files})}catch{}
-    const simple=on=>{el('wa').hidden=on;el('hint').hidden=on;el('zip').className=on?'minor':'';el('zip').textContent=on?'הורדת עותק לעובד (ZIP)':'1. הורדת כל המסמכים (ZIP)'};
-    if(can){el('share').hidden=false;el('sharehint').hidden=false;simple(true);
-      el('share').onclick=async()=>{try{await navigator.share({files,text:'מסמכי קליטה חתומים · עובד '+number})}
-        catch(err){if(err?.name==='AbortError')return;el('share').hidden=true;el('sharehint').hidden=true;simple(false);el('summary').textContent='השיתוף הישיר לא זמין כאן. הורידו את קובץ ה-ZIP ושלחו אותו בווטסאפ.'}}}
-    if(UPLOAD_URL){
-      const state={i:0};const send=async()=>{el('retry').hidden=true;el('sent').hidden=false;el('sent').textContent='שולח את המסמכים למזכירות…';
-        try{const res=await upload(files,state);el('sent').textContent='✓ המסמכים נשלחו למזכירות. אפשר לסיים.';el('share').hidden=true;el('sharehint').hidden=true;simple(true);el('wa').hidden=true}
-        catch(e){el('sent').textContent='השליחה למזכירות נכשלה – אין חיבור לאינטרנט. התחברו ל-Wi-Fi או לרשת סלולרית ולחצו ניסיון חוזר. (פרטים: '+String(e&&e.message||e).slice(0,200)+')';el('retry').hidden=false}};
-      el('retry').onclick=send;await send();
-    }
+  try{const files=await buildFiles(urls);el('summary').textContent='עובד '+number+' · '+files.length+' מסמכים מוכנים.';
+    const state={i:0};const send=async()=>{el('retry').hidden=true;el('sent').hidden=false;el('sent').textContent='שולח את המסמכים למזכירות…';
+      try{await upload(files,state);el('sent').textContent='✓ המסמכים נשלחו למזכירות. אפשר לסיים.'}
+      catch(e){el('sent').textContent='השליחה למזכירות נכשלה – אין חיבור לאינטרנט. התחברו ל-Wi-Fi או לרשת סלולרית ולחצו ניסיון חוזר. (פרטים: '+String(e&&e.message||e).slice(0,200)+')';el('retry').hidden=false}};
+    el('retry').onclick=send;await send();
   }
   catch(e){el('summary').textContent='הפקת המסמכים נכשלה. ניתן לנסות שוב.';const r=document.createElement('button');r.textContent='ניסיון נוסף';r.onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));done()};el('reset').before(r)}
 }
